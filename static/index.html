@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multilingual IME Demo</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --green: #3fb950;
+    --yellow: #e3b341;
+    --cyan: #58a6ff;
+    --magenta: #bc8cff;
+    --red: #f85149;
+    --orange: #d29922;
+    --blue: #58a6ff;
+    --jp-color: #f85149;
+    --cn-color: #3fb950;
+    --en-color: #58a6ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Title bar ─────────────────────────────────────────────── */
+  .title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .title-bar h1 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--cyan);
+    letter-spacing: 0.5px;
+  }
+
+  .connection-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    transition: background 0.3s;
+  }
+
+  .status-dot.connected { background: var(--green); }
+
+  /* ── Main content ──────────────────────────────────────────── */
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    gap: 2px;
+    overflow-y: auto;
+  }
+
+  /* ── Text area ─────────────────────────────────────────────── */
+  .text-area-container {
+    min-height: 100px;
+    max-height: 45vh;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px 8px 4px 4px;
+    padding: 14px;
+    overflow-y: auto;
+    cursor: text;
+    position: relative;
+  }
+
+  .text-area-container:focus-within {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.15);
+  }
+
+  .text-content {
+    font-size: 18px;
+    line-height: 1.7;
+    min-height: 100%;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* ── Typing indicator ────────────────────────────────────────── */
+  .typing-indicator {
+    font-size: 13px;
+    color: var(--text-dim);
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+  .typing-indicator:empty {
+    display: none;
+  }
+  .typing-indicator .typing-input {
+    color: var(--yellow);
+    font-weight: 600;
+  }
+  .typing-indicator .typing-lang {
+    color: var(--cyan);
+    margin-left: 6px;
+  }
+
+  .segment {
+    color: var(--green);
+  }
+
+  .composing {
+    color: var(--yellow);
+    text-decoration: underline;
+    text-decoration-style: wavy;
+    text-underline-offset: 4px;
+  }
+
+  .cursor-marker {
+    display: inline-block;
+    width: 2px;
+    height: 1.2em;
+    background: var(--yellow);
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+    margin: 0 1px;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .placeholder {
+    color: var(--text-dim);
+    font-style: italic;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ── Middle panel: candidates + language bars ──────────────── */
+  .middle-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  /* ── Candidates ────────────────────────────────────────────── */
+  .candidates-panel {
+    flex: 1;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 12px;
+    min-height: 32px;
+  }
+
+  .candidates-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .candidates-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .candidate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 4px 10px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 15px;
+  }
+
+  .candidate:hover {
+    background: var(--border);
+    border-color: var(--cyan);
+  }
+
+  .candidate.top {
+    border-color: var(--yellow);
+    background: rgba(227, 179, 65, 0.1);
+  }
+
+  .candidate-num {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .candidate-text {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .candidate-reading {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .no-candidates {
+    color: var(--text-dim);
+    font-style: italic;
+    font-size: 13px;
+  }
+
+  .candidates-more {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ── Language bars ─────────────────────────────────────────── */
+  .lang-panel {
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .lang-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .lang-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .lang-label {
+    font-size: 12px;
+    font-weight: 700;
+    width: 22px;
+    flex-shrink: 0;
+  }
+
+  .lang-label.jp { color: var(--jp-color); }
+  .lang-label.cn { color: var(--cn-color); }
+  .lang-label.en { color: var(--en-color); }
+
+  .lang-bar-outer {
+    flex: 1;
+    height: 12px;
+    background: var(--bg-tertiary);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .lang-bar-inner {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.3s ease;
+  }
+
+  .lang-bar-inner.jp { background: var(--jp-color); }
+  .lang-bar-inner.cn { background: var(--cn-color); }
+  .lang-bar-inner.en { background: var(--en-color); }
+
+  .lang-pct {
+    font-size: 11px;
+    width: 36px;
+    text-align: right;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .lang-marker {
+    width: 12px;
+    font-size: 10px;
+    flex-shrink: 0;
+    text-align: center;
+  }
+
+  .lang-forced {
+    font-size: 10px;
+    color: var(--magenta);
+    flex-shrink: 0;
+  }
+
+  /* ── Status message ────────────────────────────────────────── */
+  .status-bar {
+    font-size: 12px;
+    color: var(--magenta);
+    min-height: 18px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  /* ── Help bar ──────────────────────────────────────────────── */
+  .help-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .help-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .help-keys kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  .wpm-counter {
+    font-size: 13px;
+    color: var(--cyan);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* ── Responsive ────────────────────────────────────────────── */
+  @media (max-width: 700px) {
+    .lang-panel {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .text-content {
+      font-size: 16px;
+    }
+
+    .help-keys {
+      font-size: 11px;
+      gap: 2px 8px;
+    }
+
+    .title-bar {
+      padding: 10px 14px;
+    }
+
+    .main-content {
+      padding: 10px;
+      gap: 8px;
+    }
+  }
+
+  /* ── Mobile keyboard hint ──────────────────────────────────── */
+  .mobile-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font-size: 16px; /* prevents iOS zoom */
+    z-index: 1;
+  }
+
+  @media (hover: hover) {
+    .mobile-input { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Title Bar -->
+<div class="title-bar">
+  <h1>Multilingual IME Demo</h1>
+  <div class="connection-status">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Connecting...</span>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <!-- Text Area -->
+  <div class="text-area-container" id="textArea" tabindex="0">
+    <!-- Hidden input for mobile keyboard -->
+    <input type="text" class="mobile-input" id="mobileInput"
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div class="text-content" id="textContent">
+      <span class="placeholder">Start typing to compose text in Japanese, Chinese, or English...</span>
+    </div>
+  </div>
+
+  <!-- Typing Indicator -->
+  <div class="typing-indicator" id="typingIndicator"></div>
+
+  <!-- Middle Panel: Candidates + Language Detection -->
+  <div class="middle-panel">
+    <!-- Candidates -->
+    <div class="candidates-panel">
+      <div class="candidates-title">Candidates</div>
+      <div class="candidates-list" id="candidatesList">
+        <span class="no-candidates">Type to see candidates</span>
+      </div>
+      <div class="candidates-more" id="candidatesMore"></div>
+    </div>
+
+    <!-- Language Detection -->
+    <div class="lang-panel">
+      <div class="lang-title">Detection</div>
+      <div class="lang-row">
+        <span class="lang-label jp">JP</span>
+        <div class="lang-bar-outer"><div class="lang-bar-inner jp" id="barJP" style="width:33%"></div></div>
+        <span class="lang-pct" id="pctJP">33%</span>
+        <span class="lang-marker" id="markerJP"></span>
+      </div>
+      <div class="lang-row">
+        <span class="lang-label cn">CN</span>
+        <div class="lang-bar-outer"><div class="lang-bar-inner cn" id="barCN" style="width:33%"></div></div>
+        <span class="lang-pct" id="pctCN">33%</span>
+        <span class="lang-marker" id="markerCN"></span>
+      </div>
+      <div class="lang-row">
+        <span class="lang-label en">EN</span>
+        <div class="lang-bar-outer"><div class="lang-bar-inner en" id="barEN" style="width:34%"></div></div>
+        <span class="lang-pct" id="pctEN">34%</span>
+        <span class="lang-marker" id="markerEN"></span>
+      </div>
+      <div class="lang-forced" id="langForced"></div>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar" id="statusMsg"></div>
+</div>
+
+<!-- Help Bar -->
+<div class="help-bar">
+  <div class="help-keys">
+    <span><kbd>1</kbd>-<kbd>9</kbd> select</span>
+    <span><kbd>Space</kbd> commit+space</span>
+    <span><kbd>Enter</kbd> commit</span>
+    <span><kbd>Tab</kbd> cycle lang</span>
+    <span><kbd>Backspace</kbd> delete</span>
+    <span><kbd>Ctrl+N</kbd> newline</span>
+    <span><kbd>&darr;</kbd><kbd>&uarr;</kbd> scroll</span>
+    <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> cursor</span>
+  </div>
+  <div class="wpm-counter" id="wpmCounter">0 wpm</div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ── State ───────────────────────────────────────────────────
+  let ws = null;
+  let state = null;
+  let startTime = Date.now();
+  let wpmInterval = null;
+
+  // ── DOM refs ────────────────────────────────────────────────
+  const statusDot = document.getElementById("statusDot");
+  const statusText = document.getElementById("statusText");
+  const textContent = document.getElementById("textContent");
+  const textArea = document.getElementById("textArea");
+  const candidatesList = document.getElementById("candidatesList");
+  const candidatesMore = document.getElementById("candidatesMore");
+  const statusMsg = document.getElementById("statusMsg");
+  const wpmCounter = document.getElementById("wpmCounter");
+  const mobileInput = document.getElementById("mobileInput");
+  const typingIndicator = document.getElementById("typingIndicator");
+
+  // Language bar refs
+  const barJP = document.getElementById("barJP");
+  const barCN = document.getElementById("barCN");
+  const barEN = document.getElementById("barEN");
+  const pctJP = document.getElementById("pctJP");
+  const pctCN = document.getElementById("pctCN");
+  const pctEN = document.getElementById("pctEN");
+  const markerJP = document.getElementById("markerJP");
+  const markerCN = document.getElementById("markerCN");
+  const markerEN = document.getElementById("markerEN");
+  const langForced = document.getElementById("langForced");
+
+  // ── WebSocket ───────────────────────────────────────────────
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(proto + "//" + location.host + "/ws");
+
+    ws.onopen = function() {
+      statusDot.classList.add("connected");
+      statusText.textContent = "Connected";
+      startTime = Date.now();
+    };
+
+    ws.onclose = function() {
+      statusDot.classList.remove("connected");
+      statusText.textContent = "Disconnected";
+      setTimeout(connect, 2000);
+    };
+
+    ws.onerror = function() {
+      statusDot.classList.remove("connected");
+      statusText.textContent = "Error";
+    };
+
+    ws.onmessage = function(evt) {
+      state = JSON.parse(evt.data);
+      render();
+    };
+  }
+
+  function sendKey(key) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({type: "key", key: key}));
+    }
+  }
+
+  // ── Rendering ───────────────────────────────────────────────
+  function render() {
+    if (!state) return;
+    renderText();
+    renderTypingIndicator();
+    renderCandidates();
+    renderLanguageBars();
+    renderStatus();
+    renderWPM();
+  }
+
+  function renderTypingIndicator() {
+    if (state.composing) {
+      const lang = state.detected_lang || "?";
+      const langNames = {japanese: "Japanese", chinese: "Chinese", english: "English"};
+      typingIndicator.innerHTML =
+        'typing: <span class="typing-input">' + escapeHtml(state.composing) + '</span>' +
+        '<span class="typing-lang">\u2192 ' + (langNames[lang] || lang) + '</span>';
+    } else {
+      typingIndicator.innerHTML = "";
+    }
+  }
+
+  function renderText() {
+    const segments = state.segments;
+    const cursor = state.cursor;
+    const composing = state.composing;
+    const preview = state.composing_preview || composing;
+
+    if (segments.length === 0 && !composing) {
+      textContent.innerHTML =
+        '<span class="placeholder">Start typing to compose text in Japanese, Chinese, or English...</span>';
+      return;
+    }
+
+    let html = "";
+
+    // Segments before cursor
+    for (let i = 0; i < cursor; i++) {
+      const text = segments[i].text;
+      if (text === "\n") {
+        html += "<br>";
+      } else {
+        html += '<span class="segment">' + escapeHtml(text) + "</span>";
+      }
+    }
+
+    // Composing preview
+    if (composing) {
+      html += '<span class="composing">' + escapeHtml(preview) + "</span>";
+    }
+
+    // Cursor
+    html += '<span class="cursor-marker"></span>';
+
+    // Segments after cursor
+    for (let i = cursor; i < segments.length; i++) {
+      const text = segments[i].text;
+      if (text === "\n") {
+        html += "<br>";
+      } else {
+        html += '<span class="segment">' + escapeHtml(text) + "</span>";
+      }
+    }
+
+    textContent.innerHTML = html;
+
+    // Scroll to cursor
+    const cursorEl = textContent.querySelector(".cursor-marker");
+    if (cursorEl) {
+      cursorEl.scrollIntoView({block: "nearest", behavior: "smooth"});
+    }
+  }
+
+  function renderCandidates() {
+    const candidates = state.candidates;
+    const page = state.candidate_page;
+    const pageSize = state.page_size;
+    const total = state.total_candidates;
+
+    if (!candidates || candidates.length === 0) {
+      candidatesList.innerHTML = state.composing
+        ? '<span class="no-candidates">(no matches)</span>'
+        : '<span class="no-candidates">Type to see candidates</span>';
+      candidatesMore.textContent = "";
+      return;
+    }
+
+    let html = "";
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      const num = i + 1;
+      const isTop = (i === 0 && page === 0);
+      const reading = c.reading ? ' <span class="candidate-reading">[' + escapeHtml(c.reading) + ']</span>' : "";
+      const partial = c.partial ? ' <span class="candidate-reading">&middot;</span>' : "";
+      html += '<div class="candidate' + (isTop ? " top" : "") + '" data-idx="' + i + '">' +
+        '<span class="candidate-num">' + num + '</span>' +
+        '<span class="candidate-text">' + escapeHtml(c.text) + '</span>' +
+        reading + partial +
+        '</div>';
+    }
+    candidatesList.innerHTML = html;
+
+    // "More" indicator
+    const shown = (page + 1) * pageSize;
+    if (shown < total) {
+      candidatesMore.textContent = "\u2193 " + (total - shown) + " more (Arrow Down)";
+    } else if (page > 0) {
+      candidatesMore.textContent = "Page " + (page + 1);
+    } else {
+      candidatesMore.textContent = "";
+    }
+  }
+
+  function renderLanguageBars() {
+    const probs = state.probs || {};
+    const detected = state.detected_lang;
+    const forced = state.force_lang;
+
+    const jp = probs.japanese || 0;
+    const cn = probs.chinese || 0;
+    const en = probs.english || 0;
+
+    barJP.style.width = (jp * 100) + "%";
+    barCN.style.width = (cn * 100) + "%";
+    barEN.style.width = (en * 100) + "%";
+
+    pctJP.textContent = Math.round(jp * 100) + "%";
+    pctCN.textContent = Math.round(cn * 100) + "%";
+    pctEN.textContent = Math.round(en * 100) + "%";
+
+    markerJP.textContent = detected === "japanese" ? "\u25C0" : "";
+    markerCN.textContent = detected === "chinese" ? "\u25C0" : "";
+    markerEN.textContent = detected === "english" ? "\u25C0" : "";
+
+    if (forced) {
+      langForced.textContent = "Forced: " + forced;
+    } else {
+      langForced.textContent = "";
+    }
+  }
+
+  function renderStatus() {
+    statusMsg.textContent = state.status_msg || "";
+  }
+
+  function renderWPM() {
+    const words = state.word_count || 0;
+    const elapsed = (Date.now() - startTime) / 1000;
+    if (elapsed > 0 && words > 0) {
+      const wpm = Math.round((words / elapsed) * 60);
+      wpmCounter.textContent = words + "w  " + wpm + " wpm";
+    } else {
+      wpmCounter.textContent = "0 wpm";
+    }
+  }
+
+  // ── Utilities ───────────────────────────────────────────────
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.appendChild(document.createTextNode(text));
+    return div.innerHTML;
+  }
+
+  // ── Keyboard handling ───────────────────────────────────────
+  document.addEventListener("keydown", function(e) {
+    // Don't capture if user is in a real input (except our mobile input)
+    if (e.target.tagName === "INPUT" && e.target !== mobileInput) return;
+
+    let key = null;
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      key = "Tab";
+    } else if (e.key === " ") {
+      e.preventDefault();
+      key = "Space";
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (e.ctrlKey) {
+        key = "CtrlN";
+      } else {
+        key = "Enter";
+      }
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      key = "Backspace";
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      key = "ArrowDown";
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      key = "ArrowUp";
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      key = "ArrowLeft";
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      key = "ArrowRight";
+    } else if (e.key === "n" && e.ctrlKey) {
+      e.preventDefault();
+      key = "CtrlN";
+    } else if (e.key === "Escape") {
+      // Ignore Escape in web context
+      return;
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      key = e.key;
+    }
+
+    if (key) {
+      sendKey(key);
+    }
+  });
+
+  // ── Candidate click handling ────────────────────────────────
+  candidatesList.addEventListener("click", function(e) {
+    const candidateEl = e.target.closest(".candidate");
+    if (!candidateEl) return;
+    const idx = parseInt(candidateEl.dataset.idx, 10);
+    if (!isNaN(idx)) {
+      // Send the corresponding digit key (1-indexed)
+      sendKey(String(idx + 1));
+    }
+  });
+
+  // ── Mobile input handling ───────────────────────────────────
+  textArea.addEventListener("click", function() {
+    if (mobileInput) {
+      mobileInput.focus();
+    }
+  });
+
+  if (mobileInput) {
+    mobileInput.addEventListener("input", function(e) {
+      const val = mobileInput.value;
+      if (val.length > 0) {
+        // Send the last character typed
+        const ch = val[val.length - 1];
+        sendKey(ch);
+      }
+      // Clear after sending
+      mobileInput.value = "";
+    });
+  }
+
+  // ── WPM counter update ──────────────────────────────────────
+  wpmInterval = setInterval(function() {
+    if (state) renderWPM();
+  }, 3000);
+
+  // ── Initialize ──────────────────────────────────────────────
+  connect();
+  textArea.focus();
+})();
+</script>
+</body>
+</html>

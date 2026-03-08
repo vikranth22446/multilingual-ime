@@ -1,0 +1,141 @@
+{
+  "pinyin_to_hanzi": {
+    "ni": [
+      {"hanzi": "你", "frequency": 9000},
+      {"hanzi": "泥", "frequency": 200},
+      {"hanzi": "逆", "frequency": 500},
+      {"hanzi": "腻", "frequency": 100}
+    ],
+    "hao": [
+      {"hanzi": "好", "frequency": 8500},
+      {"hanzi": "号", "frequency": 3000},
+      {"hanzi": "豪", "frequency": 500},
+      {"hanzi": "毫", "frequency": 400}
+    ],
+    "shi": [
+      {"hanzi": "是", "frequency": 9500},
+      {"hanzi": "十", "frequency": 5000},
+      {"hanzi": "时", "frequency": 6000},
+      {"hanzi": "事", "frequency": 5500}
+    ],
+    "wo": [
+      {"hanzi": "我", "frequency": 9200},
+      {"hanzi": "握", "frequency": 300}
+    ],
+    "de": [
+      {"hanzi": "的", "frequency": 9800},
+      {"hanzi": "得", "frequency": 4000},
+      {"hanzi": "德", "frequency": 1500}
+    ],
+    "ma": [
+      {"hanzi": "吗", "frequency": 6000},
+      {"hanzi": "妈", "frequency": 4000},
+      {"hanzi": "马", "frequency": 3500},
+      {"hanzi": "骂", "frequency": 500}
+    ],
+    "men": [
+      {"hanzi": "们", "frequency": 7000},
+      {"hanzi": "门", "frequency": 3000}
+    ],
+    "zhe": [
+      {"hanzi": "这", "frequency": 8000},
+      {"hanzi": "着", "frequency": 5000}
+    ],
+    "ge": [
+      {"hanzi": "个", "frequency": 7500},
+      {"hanzi": "各", "frequency": 2000}
+    ],
+    "ren": [
+      {"hanzi": "人", "frequency": 8000},
+      {"hanzi": "认", "frequency": 3000}
+    ],
+    "zai": [
+      {"hanzi": "在", "frequency": 8500},
+      {"hanzi": "再", "frequency": 4000}
+    ],
+    "you": [
+      {"hanzi": "有", "frequency": 8000},
+      {"hanzi": "又", "frequency": 3000},
+      {"hanzi": "右", "frequency": 2000},
+      {"hanzi": "友", "frequency": 2500}
+    ],
+    "da": [
+      {"hanzi": "大", "frequency": 7000},
+      {"hanzi": "打", "frequency": 4000},
+      {"hanzi": "达", "frequency": 2000}
+    ],
+    "jia": [
+      {"hanzi": "家", "frequency": 6000},
+      {"hanzi": "加", "frequency": 4000},
+      {"hanzi": "假", "frequency": 2000}
+    ],
+    "xue": [
+      {"hanzi": "学", "frequency": 6500},
+      {"hanzi": "雪", "frequency": 2000},
+      {"hanzi": "血", "frequency": 1500}
+    ],
+    "sheng": [
+      {"hanzi": "生", "frequency": 5500},
+      {"hanzi": "声", "frequency": 3000},
+      {"hanzi": "省", "frequency": 2000}
+    ],
+    "zhong": [
+      {"hanzi": "中", "frequency": 7000},
+      {"hanzi": "种", "frequency": 3000},
+      {"hanzi": "重", "frequency": 4000}
+    ],
+    "guo": [
+      {"hanzi": "国", "frequency": 6500},
+      {"hanzi": "过", "frequency": 5000},
+      {"hanzi": "果", "frequency": 3000}
+    ],
+    "xie": [
+      {"hanzi": "写", "frequency": 3000},
+      {"hanzi": "谢", "frequency": 4500},
+      {"hanzi": "些", "frequency": 3500}
+    ],
+    "chi": [
+      {"hanzi": "吃", "frequency": 4000},
+      {"hanzi": "尺", "frequency": 1000}
+    ],
+    "he": [
+      {"hanzi": "和", "frequency": 7000},
+      {"hanzi": "喝", "frequency": 3500},
+      {"hanzi": "河", "frequency": 2000}
+    ],
+    "kan": [
+      {"hanzi": "看", "frequency": 5500},
+      {"hanzi": "砍", "frequency": 500}
+    ],
+    "shuo": [
+      {"hanzi": "说", "frequency": 7000},
+      {"hanzi": "硕", "frequency": 500}
+    ],
+    "ai": [
+      {"hanzi": "爱", "frequency": 5000},
+      {"hanzi": "矮", "frequency": 500}
+    ],
+    "dui": [
+      {"hanzi": "对", "frequency": 6000},
+      {"hanzi": "队", "frequency": 3000}
+    ]
+  },
+  "phrases": {
+    "nihao": {"hanzi": "你好", "frequency": 5000},
+    "nimen": {"hanzi": "你们", "frequency": 3000},
+    "nimenhao": {"hanzi": "你们好", "frequency": 2000},
+    "women": {"hanzi": "我们", "frequency": 4000},
+    "tamen": {"hanzi": "他们", "frequency": 3500},
+    "zhege": {"hanzi": "这个", "frequency": 4500},
+    "zhongguo": {"hanzi": "中国", "frequency": 5000},
+    "xuesheng": {"hanzi": "学生", "frequency": 3000},
+    "dajia": {"hanzi": "大家", "frequency": 3500},
+    "xiexie": {"hanzi": "谢谢", "frequency": 4000},
+    "duibuqi": {"hanzi": "对不起", "frequency": 2500},
+    "zaijian": {"hanzi": "再见", "frequency": 3000},
+    "chifan": {"hanzi": "吃饭", "frequency": 2500},
+    "shuohua": {"hanzi": "说话", "frequency": 2000},
+    "kankan": {"hanzi": "看看", "frequency": 2000},
+    "woaini": {"hanzi": "我爱你", "frequency": 3500}
+  }
+}
